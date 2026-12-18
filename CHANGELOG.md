@@ -11,7 +11,7 @@ and `VERSION`.
 
 ## [Unreleased]
 
-## [1.7.3] - In development
+## [1.7.3]
 
 ### Added
 
