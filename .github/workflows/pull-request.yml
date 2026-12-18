@@ -61,6 +61,12 @@ jobs:
         uses: actions/setup-go@v4
         with:
           go-version-file: go.mod
+      - name: Test release notes extraction
+        run: python3 -m unittest discover -s scripts -p test_release_notes.py
+      - name: Validate release metadata
+        run: python3 scripts/release-notes.py > "$RUNNER_TEMP/release-notes.md"
+      - name: Build local Docker image
+        run: docker build -f dockerfiles/Dockerfile.self-contained -t watchtower:ci .
       - name: Build
         uses: goreleaser/goreleaser-action@7ec5c2b0c6cdda6e8bbb49444bc797dd33d74dd8 #v3
         with:
