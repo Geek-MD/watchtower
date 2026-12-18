@@ -1,38 +1,37 @@
 <div align="center">
   <img src="./logo.png" width="450" alt="Watchtower" />
 
-  <h1>Watchtower — fork de Geek-MD</h1>
+  <h1>Watchtower — Geek-MD fork</h1>
 
-  [Código original](https://github.com/containrrr/watchtower) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Geek-MD/watchtower/releases)
+  [Original project](https://github.com/containrrr/watchtower) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Geek-MD/watchtower/releases)
 </div>
 
-## Estado del proyecto
+## Project status
 
-Este repositorio es un **fork independiente y en desarrollo** de
-[containrrr/watchtower](https://github.com/containrrr/watchtower). Conserva el trabajo,
-la licencia Apache-2.0 y los créditos del proyecto original. Su objetivo es mantener
-la compatibilidad con versiones modernas de Docker para uso personal y homelab.
-No es una distribución oficial de containrrr ni tiene garantías de estabilidad
-para producción.
+This repository is an **independent fork under development** of
+[containrrr/watchtower](https://github.com/containrrr/watchtower). It preserves the
+original project's work, Apache-2.0 license, and contributor credits. Its goal is
+to maintain compatibility with modern Docker versions for personal and homelab use.
+It is not an official containrrr distribution and does not provide production
+stability guarantees.
 
-La versión de desarrollo actual es **v1.7.3**. Los cambios del fork se registran en
-[CHANGELOG.md](CHANGELOG.md); las versiones publicadas aparecen en
+The current development version is **v1.7.3**. Changes specific to this fork are
+tracked in [CHANGELOG.md](CHANGELOG.md); published versions appear in
 [GitHub Releases](https://github.com/Geek-MD/watchtower/releases).
 
-Watchtower detecta imágenes nuevas y recrea los contenedores seleccionados con su
-configuración. Este fork negocia automáticamente la API de Docker. Elimina
-configuraciones antiguas como `DOCKER_API_VERSION=1.25`, salvo que necesites fijar
-una versión compatible. Consulta la [configuración de API](docs/arguments.md#docker-api-version).
+Watchtower detects new images and recreates selected containers with their
+configuration. This fork negotiates the Docker API automatically. Remove old
+settings such as `DOCKER_API_VERSION=1.25` unless you need to pin a compatible
+version. See the [API configuration](docs/arguments.md#docker-api-version).
 
-## Descargar y construir tu propia imagen
+## Clone and build your own image
 
-No necesitas una cuenta ni credenciales de Docker Hub para publicar este fork:
-**la imagen se construye y utiliza localmente**. La compilación necesita acceso a
-Internet para descargar las imágenes base y las dependencias de Go.
+You do not need a Docker Hub account or registry credentials to use this fork:
+**the image is built and used locally**. Building requires Internet access to
+download base images and Go dependencies.
 
-Requisitos: Git y Docker Engine en ejecución con soporte para contenedores Linux.
-Go se ejecuta dentro del contenedor de construcción y no necesita estar instalado
-en el host.
+Requirements: Git and a running Docker Engine with support for Linux containers.
+Go runs inside the build container and does not need to be installed on the host.
 
 ```sh
 git clone https://github.com/Geek-MD/watchtower.git
@@ -41,11 +40,11 @@ docker build --pull -f dockerfiles/Dockerfile.self-contained \
   -t geek-md/watchtower:local .
 ```
 
-El Dockerfile compila el checkout local y ejecuta las pruebas. La imagen resultante
-queda en el host donde ejecutaste el build. Las imágenes `containrrr/watchtower`
-pertenecen al proyecto original y no incorporan las correcciones de este fork.
+The Dockerfile builds the local checkout and runs the tests. The resulting image
+stays on the host where you ran the build. The `containrrr/watchtower` images belong
+to the original project and do not include this fork's fixes.
 
-## Ejecutar
+## Run
 
 ```sh
 docker run --detach --pull=never \
@@ -56,21 +55,21 @@ docker run --detach --pull=never \
   geek-md/watchtower:local
 ```
 
-`--pull=never` utiliza la imagen local. La etiqueta excluye al propio Watchtower de
-las actualizaciones: esta imagen no se publica en un registro y su código debe
-actualizarse reconstruyéndola. Los demás contenedores siguen usando sus registros
-y credenciales habituales. El montaje del socket permite administrar el Docker
-del host; este ejemplo está pensado para un entorno personal de confianza.
+`--pull=never` uses the local image. The label excludes Watchtower itself from
+updates: this image is not published to a registry, so updating its code requires
+rebuilding it. Other containers continue to use their usual registries and
+credentials. Mounting the socket allows Watchtower to manage the host's Docker
+Engine; this example is intended for a trusted personal environment.
 
-Para revisar el funcionamiento:
+To follow its logs:
 
 ```sh
 docker logs --follow watchtower
 ```
 
-## Actualizar el fork local
+## Update your local fork
 
-Desde el checkout, actualiza el código y reconstruye la imagen:
+From the checkout, update the code and rebuild the image:
 
 ```sh
 git switch main
@@ -80,13 +79,13 @@ docker build --pull -f dockerfiles/Dockerfile.self-contained \
 docker rm -f watchtower
 ```
 
-Después vuelve a ejecutar el comando de la sección anterior. Reconstruir la imagen
-no cambia por sí solo el contenedor que ya está ejecutándose. Para usar una revisión
-concreta, puedes hacer checkout de un tag ya publicado antes de construir.
+Then run the command from the previous section again. Rebuilding the image does
+not change an existing running container. To use a specific revision, check out a
+published tag before building.
 
-## Compilar sin Docker
+## Build without Docker
 
-Para una compilación nativa necesitas Go 1.24 o posterior:
+A native build requires Go 1.24 or later:
 
 ```sh
 ./build.sh
@@ -94,32 +93,31 @@ go test ./...
 ./watchtower --run-once
 ```
 
-El binario utiliza la versión de [VERSION](VERSION). En Windows, con una terminal
-compatible con shell, el script genera `watchtower.exe`. La conexión al daemon se
-configura con `DOCKER_HOST` y las demás [opciones de Docker](docs/arguments.md).
+The binary uses the version in [VERSION](VERSION). On Windows, using a compatible
+shell, the script produces `watchtower.exe`. Configure the daemon connection with
+`DOCKER_HOST` and the other [Docker options](docs/arguments.md).
 
-## Versionado y releases
+## Versioning and releases
 
-El fork usa versiones `MAJOR.MINOR.PATCH`: correcciones compatibles incrementan
-`PATCH`, funciones compatibles incrementan `MINOR` y cambios incompatibles
-incrementan `MAJOR`. El historial propio comienza con la base v1.7.2; el historial
-anterior pertenece a upstream.
+This fork uses `MAJOR.MINOR.PATCH` versions: compatible fixes increment `PATCH`,
+compatible features increment `MINOR`, and breaking changes increment `MAJOR`.
+Its own history starts with the v1.7.2 baseline; earlier history belongs to upstream.
 
-Para preparar una versión:
+To prepare a version:
 
-1. Actualiza `VERSION`, el valor por defecto de `internal/meta/meta.go` y la versión
-   de desarrollo indicada en este README.
-2. Pasa los cambios de `Unreleased` a una sección `## [X.Y.Z] - YYYY-MM-DD` en
-   `CHANGELOG.md`. Si la sección está marcada como `En desarrollo`, reemplaza ese
-   texto por la fecha cuando prepares el release.
-3. Valida las notas y ejecuta las pruebas:
+1. Update `VERSION`, the default value in `internal/meta/meta.go`, and the
+   development version shown in this README.
+2. Move changes from `Unreleased` into a `## [X.Y.Z] - YYYY-MM-DD` section in
+   `CHANGELOG.md`. If the section has a development placeholder, replace it with
+   the release date when preparing the release.
+3. Validate the release notes and run the tests:
 
    ```sh
    python3 scripts/release-notes.py > release-notes.md
    go test ./...
    ```
 
-4. Una vez fusionados los cambios en `main`, crea y sube el tag correspondiente a
+4. After merging the changes into `main`, create and push the tag matching
    `VERSION`:
 
    ```sh
@@ -127,20 +125,20 @@ Para preparar una versión:
    git push origin "$(cat VERSION)"
    ```
 
-El workflow valida que tag, `VERSION` y versión del código coincidan, extrae la
-sección correspondiente del changelog y crea un **borrador de prerelease en GitHub**
-con los binarios. Revisa el borrador y sus notas antes de publicarlo. Mientras el
-fork siga en desarrollo, los releases se marcan como prerelease.
+The workflow checks that the tag, `VERSION`, and code version match, extracts the
+corresponding changelog section, and creates a **draft GitHub prerelease** with
+binaries. Review the draft and its notes before publishing it. Releases are marked
+as prereleases while this fork remains under development.
 
-Los workflows no publican imágenes en Docker Hub ni GHCR y no requieren secretos
-de esos registros. Los borradores de GitHub usan el `GITHUB_TOKEN` del workflow.
-La publicación de documentación permanece como una acción manual independiente.
+Workflows do not publish images to Docker Hub or GHCR and do not require secrets
+for those registries. GitHub release drafts use the workflow's `GITHUB_TOKEN`.
+Documentation publishing remains a separate manual action.
 
-## Documentación y origen
+## Documentation and origin
 
-La documentación incluida en [docs/](docs/) y la
-[documentación original](https://containrrr.dev/watchtower/) describen las opciones
-heredadas. Para las diferencias del fork, consulta este README y el changelog.
+The documentation in [docs/](docs/) and the
+[original documentation](https://containrrr.dev/watchtower/) describe inherited
+options. For differences specific to this fork, see this README and the changelog.
 
 ## Contributors
 
