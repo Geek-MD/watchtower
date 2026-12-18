@@ -1,0 +1,43 @@
+name: Docker compatibility
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-container:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        docker: ['24', '28', '29']
+    services:
+      docker:
+        image: docker:${{ matrix.docker }}-dind
+        env:
+          DOCKER_TLS_CERTDIR: ''
+        ports:
+          - 2375:2375
+        options: --privileged
+    env:
+      DOCKER_HOST: tcp://localhost:2375
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Wait for Docker
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker info; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Build Watchtower
+        run: go build -o "$RUNNER_TEMP/watchtower" .
+      - name: Verify container replacement
+        run: bash scripts/test-docker-compatibility.sh "$RUNNER_TEMP/watchtower"

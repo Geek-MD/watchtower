@@ -14,9 +14,9 @@ import (
 )
 
 func TestEnvConfig_Defaults(t *testing.T) {
-	// Unset testing environments own variables, since those are not what is under test
-	_ = os.Unsetenv("DOCKER_TLS_VERIFY")
-	_ = os.Unsetenv("DOCKER_HOST")
+	t.Setenv("DOCKER_API_VERSION", "")
+	t.Setenv("DOCKER_TLS_VERIFY", "")
+	t.Setenv("DOCKER_HOST", "")
 
 	cmd := new(cobra.Command)
 	SetDefaults()
@@ -27,11 +27,13 @@ func TestEnvConfig_Defaults(t *testing.T) {
 
 	assert.Equal(t, "unix:///var/run/docker.sock", os.Getenv("DOCKER_HOST"))
 	assert.Equal(t, "", os.Getenv("DOCKER_TLS_VERIFY"))
-	// Re-enable this test when we've moved to github actions.
-	// assert.Equal(t, DockerAPIMinVersion, os.Getenv("DOCKER_API_VERSION"))
+	assert.Empty(t, os.Getenv("DOCKER_API_VERSION"))
 }
 
 func TestEnvConfig_Custom(t *testing.T) {
+	t.Setenv("DOCKER_API_VERSION", "1.44")
+	t.Setenv("DOCKER_HOST", "")
+	t.Setenv("DOCKER_TLS_VERIFY", "")
 	cmd := new(cobra.Command)
 	SetDefaults()
 	RegisterDockerFlags(cmd)
@@ -44,8 +46,18 @@ func TestEnvConfig_Custom(t *testing.T) {
 
 	assert.Equal(t, "some-custom-docker-host", os.Getenv("DOCKER_HOST"))
 	assert.Equal(t, "1", os.Getenv("DOCKER_TLS_VERIFY"))
-	// Re-enable this test when we've moved to github actions.
-	// assert.Equal(t, "1.99", os.Getenv("DOCKER_API_VERSION"))
+	assert.Equal(t, "1.99", os.Getenv("DOCKER_API_VERSION"))
+}
+
+func TestEnvConfig_APIVersionFromEnvironment(t *testing.T) {
+	t.Setenv("DOCKER_API_VERSION", "1.44")
+	t.Setenv("DOCKER_HOST", "")
+	t.Setenv("DOCKER_TLS_VERIFY", "")
+	cmd := new(cobra.Command)
+	SetDefaults()
+	RegisterDockerFlags(cmd)
+	require.NoError(t, EnvConfig(cmd))
+	assert.Equal(t, "1.44", os.Getenv("DOCKER_API_VERSION"))
 }
 
 func TestGetSecretsFromFilesWithString(t *testing.T) {
@@ -178,6 +190,7 @@ func TestProcessFlagAliasesLogLevelFromEnvironment(t *testing.T) {
 }
 
 func TestLogFormatFlag(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
 	cmd := new(cobra.Command)
 
 	SetDefaults()
