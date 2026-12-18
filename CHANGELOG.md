@@ -1,15 +1,12 @@
 # Changelog
 
 This file records changes specific to [Geek-MD/watchtower](https://github.com/Geek-MD/watchtower).
-This fork is under development. Sections marked "In development" do not announce
-a published release. For changes before v1.7.2, see the
+This fork is under development. For changes before v1.7.2, see the
 [original project](https://github.com/containrrr/watchtower/releases).
 
 Versions follow `MAJOR.MINOR.PATCH`. Use `Added`, `Changed`, `Fixed`, and `Removed`
 to organize release notes. The workflow uses the exact section matching the tag
 and `VERSION`.
-
-## [Unreleased]
 
 ## [1.7.3]
 
