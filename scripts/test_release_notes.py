@@ -18,7 +18,7 @@ class ReleaseNotesTest(unittest.TestCase):
         (self.root / "internal/meta/meta.go").write_text('Version = "v1.2.3"\n')
         (self.root / "CHANGELOG.md").write_text(
             "# Changelog\n\n## [Unreleased]\n\nFuture changes\n\n"
-            "## [1.2.3] - En desarrollo\n\n### Fixed\n\n- Current fix.\n\n"
+            "## [1.2.3] - In development\n\n### Fixed\n\n- Current fix.\n\n"
             "## [1.2.2] - Base\n\n- Old fix.\n"
         )
 
