@@ -24,6 +24,24 @@
 
 </div>
 
+## Geek-MD fork v1.7.2: modern Docker support
+
+This fork negotiates the Docker API automatically, including with Docker Engine 29.
+Remove old `DOCKER_API_VERSION` settings (such as `1.25`) unless you need to force a
+specific version. See [API version configuration](docs/arguments.md#docker-api-version).
+
+Build this fork from the local checkout (Go 1.24 or newer is required for native builds):
+
+```sh
+docker build -f dockerfiles/Dockerfile.self-contained -t geek-md/watchtower:local .
+docker run -d --name watchtower \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  geek-md/watchtower:local
+```
+
+The `containrrr/watchtower` images referenced below are upstream images and do not
+include this fork's changes.
+
 ## Quick Start
 
 With watchtower you can update the running version of your containerized app simply by pushing a new image to the Docker Hub or your own image registry. 

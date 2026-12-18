@@ -166,13 +166,15 @@ Environment Variable: DOCKER_HOST
 ```
 
 ## Docker API version
-The API version to use by the Docker client for connecting to the Docker daemon. The minimum supported version is 1.24.
+By default, Watchtower negotiates an API version supported by both its Docker SDK and the daemon. This supports modern Docker Engine versions, including Docker 29, without setting an API version manually.
+
+Set `--api-version` or `DOCKER_API_VERSION` only to force a specific version. An explicit version disables negotiation and must be supported by both the SDK and daemon. Remove any old `DOCKER_API_VERSION=1.25` setting when upgrading.
 
 ```text
             Argument: --api-version, -a
 Environment Variable: DOCKER_API_VERSION
                 Type: String
-             Default: "1.24"
+             Default: "" (automatic negotiation)
 ```
 
 ## Include restarting
