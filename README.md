@@ -1,64 +1,146 @@
 <div align="center">
+  <img src="./logo.png" width="450" alt="Watchtower" />
 
-  ### ⚠️ This project is no longer maintained
-  See https://github.com/containrrr/watchtower/discussions/2135 for details.
+  <h1>Watchtower — fork de Geek-MD</h1>
 
-  ---
-  
-  <img src="./logo.png" width="450" />
-  
-  # Watchtower
-  
-  A process for automating Docker container base image updates.
-  <br/><br/>
-  
-  [![Circle CI](https://circleci.com/gh/containrrr/watchtower.svg?style=shield)](https://circleci.com/gh/containrrr/watchtower)
-  [![codecov](https://codecov.io/gh/containrrr/watchtower/branch/main/graph/badge.svg)](https://codecov.io/gh/containrrr/watchtower)
-  [![GoDoc](https://godoc.org/github.com/containrrr/watchtower?status.svg)](https://godoc.org/github.com/containrrr/watchtower)
-  [![Go Report Card](https://goreportcard.com/badge/github.com/containrrr/watchtower)](https://goreportcard.com/report/github.com/containrrr/watchtower)
-  [![latest version](https://img.shields.io/github/tag/containrrr/watchtower.svg)](https://github.com/containrrr/watchtower/releases)
-  [![Apache-2.0 License](https://img.shields.io/github/license/containrrr/watchtower.svg)](https://www.apache.org/licenses/LICENSE-2.0)
-  [![Codacy Badge](https://app.codacy.com/project/badge/Grade/1c48cfb7646d4009aa8c6f71287670b8)](https://www.codacy.com/gh/containrrr/watchtower/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=containrrr/watchtower&amp;utm_campaign=Badge_Grade)
-  [![All Contributors](https://img.shields.io/github/all-contributors/containrrr/watchtower)](#contributors)
-  [![Pulls from DockerHub](https://img.shields.io/docker/pulls/containrrr/watchtower.svg)](https://hub.docker.com/r/containrrr/watchtower)
-
+  [Código original](https://github.com/containrrr/watchtower) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Geek-MD/watchtower/releases)
 </div>
 
-## Geek-MD fork v1.7.2: modern Docker support
+## Estado del proyecto
 
-This fork negotiates the Docker API automatically, including with Docker Engine 29.
-Remove old `DOCKER_API_VERSION` settings (such as `1.25`) unless you need to force a
-specific version. See [API version configuration](docs/arguments.md#docker-api-version).
+Este repositorio es un **fork independiente y en desarrollo** de
+[containrrr/watchtower](https://github.com/containrrr/watchtower). Conserva el trabajo,
+la licencia Apache-2.0 y los créditos del proyecto original. Su objetivo es mantener
+la compatibilidad con versiones modernas de Docker para uso personal y homelab.
+No es una distribución oficial de containrrr ni tiene garantías de estabilidad
+para producción.
 
-Build this fork from the local checkout (Go 1.24 or newer is required for native builds):
+La versión de desarrollo actual es **v1.7.3**. Los cambios del fork se registran en
+[CHANGELOG.md](CHANGELOG.md); las versiones publicadas aparecen en
+[GitHub Releases](https://github.com/Geek-MD/watchtower/releases).
+
+Watchtower detecta imágenes nuevas y recrea los contenedores seleccionados con su
+configuración. Este fork negocia automáticamente la API de Docker. Elimina
+configuraciones antiguas como `DOCKER_API_VERSION=1.25`, salvo que necesites fijar
+una versión compatible. Consulta la [configuración de API](docs/arguments.md#docker-api-version).
+
+## Descargar y construir tu propia imagen
+
+No necesitas una cuenta ni credenciales de Docker Hub para publicar este fork:
+**la imagen se construye y utiliza localmente**. La compilación necesita acceso a
+Internet para descargar las imágenes base y las dependencias de Go.
+
+Requisitos: Git y Docker Engine en ejecución con soporte para contenedores Linux.
+Go se ejecuta dentro del contenedor de construcción y no necesita estar instalado
+en el host.
 
 ```sh
-docker build -f dockerfiles/Dockerfile.self-contained -t geek-md/watchtower:local .
-docker run -d --name watchtower \
-  -v /var/run/docker.sock:/var/run/docker.sock \
+git clone https://github.com/Geek-MD/watchtower.git
+cd watchtower
+docker build --pull -f dockerfiles/Dockerfile.self-contained \
+  -t geek-md/watchtower:local .
+```
+
+El Dockerfile compila el checkout local y ejecuta las pruebas. La imagen resultante
+queda en el host donde ejecutaste el build. Las imágenes `containrrr/watchtower`
+pertenecen al proyecto original y no incorporan las correcciones de este fork.
+
+## Ejecutar
+
+```sh
+docker run --detach --pull=never \
+  --name watchtower \
+  --restart unless-stopped \
+  --label com.centurylinklabs.watchtower.enable=false \
+  --volume /var/run/docker.sock:/var/run/docker.sock \
   geek-md/watchtower:local
 ```
 
-The `containrrr/watchtower` images referenced below are upstream images and do not
-include this fork's changes.
+`--pull=never` utiliza la imagen local. La etiqueta excluye al propio Watchtower de
+las actualizaciones: esta imagen no se publica en un registro y su código debe
+actualizarse reconstruyéndola. Los demás contenedores siguen usando sus registros
+y credenciales habituales. El montaje del socket permite administrar el Docker
+del host; este ejemplo está pensado para un entorno personal de confianza.
 
-## Quick Start
+Para revisar el funcionamiento:
 
-With watchtower you can update the running version of your containerized app simply by pushing a new image to the Docker Hub or your own image registry. 
-
-Watchtower will pull down your new image, gracefully shut down your existing container and restart it with the same options that were used when it was deployed initially. Run the watchtower container with the following command:
-
-```
-$ docker run --detach \
-    --name watchtower \
-    --volume /var/run/docker.sock:/var/run/docker.sock \
-    containrrr/watchtower
+```sh
+docker logs --follow watchtower
 ```
 
-Watchtower is intended to be used in homelabs, media centers, local dev environments, and similar. We do **not** recommend using Watchtower in a commercial or production environment. If that is you, you should be looking into using Kubernetes. If that feels like too big a step for you, please look into solutions like [MicroK8s](https://microk8s.io/) and [k3s](https://k3s.io/) that take away a lot of the toil of running a Kubernetes cluster. 
+## Actualizar el fork local
 
-## Documentation
-The full documentation is available at https://containrrr.dev/watchtower.
+Desde el checkout, actualiza el código y reconstruye la imagen:
+
+```sh
+git switch main
+git pull --ff-only
+docker build --pull -f dockerfiles/Dockerfile.self-contained \
+  -t geek-md/watchtower:local .
+docker rm -f watchtower
+```
+
+Después vuelve a ejecutar el comando de la sección anterior. Reconstruir la imagen
+no cambia por sí solo el contenedor que ya está ejecutándose. Para usar una revisión
+concreta, puedes hacer checkout de un tag ya publicado antes de construir.
+
+## Compilar sin Docker
+
+Para una compilación nativa necesitas Go 1.24 o posterior:
+
+```sh
+./build.sh
+go test ./...
+./watchtower --run-once
+```
+
+El binario utiliza la versión de [VERSION](VERSION). En Windows, con una terminal
+compatible con shell, el script genera `watchtower.exe`. La conexión al daemon se
+configura con `DOCKER_HOST` y las demás [opciones de Docker](docs/arguments.md).
+
+## Versionado y releases
+
+El fork usa versiones `MAJOR.MINOR.PATCH`: correcciones compatibles incrementan
+`PATCH`, funciones compatibles incrementan `MINOR` y cambios incompatibles
+incrementan `MAJOR`. El historial propio comienza con la base v1.7.2; el historial
+anterior pertenece a upstream.
+
+Para preparar una versión:
+
+1. Actualiza `VERSION`, el valor por defecto de `internal/meta/meta.go` y la versión
+   de desarrollo indicada en este README.
+2. Pasa los cambios de `Unreleased` a una sección `## [X.Y.Z] - YYYY-MM-DD` en
+   `CHANGELOG.md`. Si la sección está marcada como `En desarrollo`, reemplaza ese
+   texto por la fecha cuando prepares el release.
+3. Valida las notas y ejecuta las pruebas:
+
+   ```sh
+   python3 scripts/release-notes.py > release-notes.md
+   go test ./...
+   ```
+
+4. Una vez fusionados los cambios en `main`, crea y sube el tag correspondiente a
+   `VERSION`:
+
+   ```sh
+   git tag "$(cat VERSION)"
+   git push origin "$(cat VERSION)"
+   ```
+
+El workflow valida que tag, `VERSION` y versión del código coincidan, extrae la
+sección correspondiente del changelog y crea un **borrador de prerelease en GitHub**
+con los binarios. Revisa el borrador y sus notas antes de publicarlo. Mientras el
+fork siga en desarrollo, los releases se marcan como prerelease.
+
+Los workflows no publican imágenes en Docker Hub ni GHCR y no requieren secretos
+de esos registros. Los borradores de GitHub usan el `GITHUB_TOKEN` del workflow.
+La publicación de documentación permanece como una acción manual independiente.
+
+## Documentación y origen
+
+La documentación incluida en [docs/](docs/) y la
+[documentación original](https://containrrr.dev/watchtower/) describen las opciones
+heredadas. Para las diferencias del fork, consulta este README y el changelog.
 
 ## Contributors
 
