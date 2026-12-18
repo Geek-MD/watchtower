@@ -12,6 +12,7 @@ import (
 	"github.com/docker/docker/api/types/filters"
 	dockerimageapi "github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/network"
+	"github.com/docker/docker/api/types/versions"
 	sdkClient "github.com/docker/docker/client"
 	log "github.com/sirupsen/logrus"
 	"golang.org/x/net/context"
@@ -230,6 +231,11 @@ func (client dockerClient) GetNetworkConfig(c t.Container) *network.NetworkingCo
 	}
 
 	for _, ep := range config.EndpointsConfig {
+		// Older APIs accept a container-wide MAC address, but not an endpoint MAC.
+		// The inspected endpoint also contains generated operational addresses.
+		if versions.LessThan(client.api.ClientVersion(), "1.44") {
+			ep.MacAddress = ""
+		}
 		aliases := make([]string, 0, len(ep.Aliases))
 		cidAlias := c.ID().ShortID()
 

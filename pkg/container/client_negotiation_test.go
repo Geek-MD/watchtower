@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	dockercontainer "github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/network"
 	sdkClient "github.com/docker/docker/client"
 	"github.com/stretchr/testify/require"
 
@@ -51,6 +53,26 @@ func TestNewClientAPIVersion(tst *testing.T) {
 				require.Equal(tst, []string{"/_ping", "/v" + tc.want + "/containers/json"}, requests)
 			} else {
 				require.Equal(tst, []string{"/v" + tc.want + "/containers/json"}, requests)
+			}
+		})
+	}
+}
+
+func TestNetworkConfigMACCompatibility(tst *testing.T) {
+	for _, version := range []string{"1.43", "1.51"} {
+		tst.Run(version, func(tst *testing.T) {
+			api, err := sdkClient.NewClientWithOpts(sdkClient.WithVersion(version))
+			require.NoError(tst, err)
+			defer api.Close()
+			c := MockContainer()
+			c.containerInfo.NetworkSettings = &dockercontainer.NetworkSettings{
+				Networks: map[string]*network.EndpointSettings{"test": {MacAddress: "02:42:ac:11:00:02"}},
+			}
+			result := (dockerClient{api: api}).GetNetworkConfig(c)
+			if version == "1.43" {
+				require.Empty(tst, result.EndpointsConfig["test"].MacAddress)
+			} else {
+				require.Equal(tst, "02:42:ac:11:00:02", result.EndpointsConfig["test"].MacAddress)
 			}
 		})
 	}
