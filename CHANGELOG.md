@@ -8,6 +8,25 @@ Versions follow `MAJOR.MINOR.PATCH`. Use `Added`, `Changed`, `Fixed`, and `Remov
 to organize release notes. The workflow uses the exact section matching the tag
 and `VERSION`.
 
+## [Unreleased]
+
+## [1.7.4] - In development
+
+### Added
+
+- Docker Hub publishing to `edisonmontes/watchtower` for linux/amd64 and linux/arm64.
+- Manual development builds tagged `dev`, version tags for published GitHub releases,
+  and `latest` updates only for stable releases.
+- Credential checks before registry login, and multi-platform PR builds without publishing.
+- Docker Compose usage and upgrade instructions, plus a standalone `compose.watchtower.yml`.
+- Tests for image tag policy, including prerelease and stable release behavior.
+
+### Changed
+
+- Development version updated to v1.7.4.
+- The Dockerfile tests on the native builder and cross-compiles for the target platform.
+- README documents Docker Hub images alongside local build instructions.
+
 ## [1.7.3]
 
 ### Added

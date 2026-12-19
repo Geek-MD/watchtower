@@ -1,0 +1,80 @@
+name: Docker Hub image
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/docker-publish.yml'
+      - 'dockerfiles/Dockerfile.self-contained'
+      - 'scripts/docker-tags.py'
+      - 'scripts/test_docker_tags.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dockerhub-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: github.repository == 'Geek-MD/watchtower' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - name: Test image tags
+        run: python3 -m unittest discover -s scripts -p test_docker_tags.py
+      - name: Validate version and changelog
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            python3 scripts/release-notes.py "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
+          else
+            python3 scripts/release-notes.py > "$RUNNER_TEMP/release-notes.md"
+          fi
+      - name: Compute image tags
+        id: image
+        run: python3 scripts/docker-tags.py >> "$GITHUB_OUTPUT"
+      - name: Check Docker Hub credentials
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo '::error::Set DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in the repository Actions secrets before publishing.'
+            exit 1
+          fi
+          if [ "$DOCKERHUB_USERNAME" != edisonmontes ]; then
+            echo '::error::DOCKERHUB_USERNAME must be edisonmontes for this image repository.'
+            exit 1
+          fi
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - name: Build image and publish outside pull requests
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: dockerfiles/Dockerfile.self-contained
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          outputs: ${{ github.event_name == 'pull_request' && 'type=cacheonly' || '' }}
+          tags: ${{ steps.image.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/Geek-MD/watchtower
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=dockerhub
+          cache-to: type=gha,mode=max,scope=dockerhub
