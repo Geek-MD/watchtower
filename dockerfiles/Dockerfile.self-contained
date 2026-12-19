@@ -2,7 +2,10 @@
 # Builder
 #
 
-FROM golang:1.24-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS builder
+
+ARG TARGETOS
+ARG TARGETARCH
 
 WORKDIR /watchtower
 COPY go.mod go.sum ./
@@ -17,8 +20,8 @@ RUN apk add --no-cache \
 COPY . .
 
 RUN \
-  GO111MODULE=on CGO_ENABLED=0 GOOS=linux go build -a -ldflags "-extldflags '-static' -X github.com/containrrr/watchtower/internal/meta.Version=$(cat VERSION)" . && \
-  GO111MODULE=on go test ./... -v
+  GO111MODULE=on go test ./... -v && \
+  GO111MODULE=on CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -ldflags "-extldflags '-static' -X github.com/containrrr/watchtower/internal/meta.Version=$(cat VERSION)" .
 
 
 #

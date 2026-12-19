@@ -15,7 +15,7 @@ to maintain compatibility with modern Docker versions for personal and homelab u
 It is not an official containrrr distribution and does not provide production
 stability guarantees.
 
-The current development version is **v1.7.3**. Changes specific to this fork are
+The current development version is **v1.7.4**. Changes specific to this fork are
 tracked in [CHANGELOG.md](CHANGELOG.md); published versions appear in
 [GitHub Releases](https://github.com/Geek-MD/watchtower/releases).
 
@@ -23,6 +23,72 @@ Watchtower detects new images and recreates selected containers with their
 configuration. This fork negotiates the Docker API automatically. Remove old
 settings such as `DOCKER_API_VERSION=1.25` unless you need to pin a compatible
 version. See the [API configuration](docs/arguments.md#docker-api-version).
+
+## Run from Docker Hub
+
+The image repository for this fork is
+[`edisonmontes/watchtower`](https://hub.docker.com/r/edisonmontes/watchtower).
+Images become available after the first successful publishing workflow run.
+Both `linux/amd64` and `linux/arm64` are built; Docker selects the matching platform.
+
+| Tag | Published when |
+| --- | --- |
+| `dev` | The Docker Hub image workflow is run manually from `main`. |
+| A version such as `1.7.4` | The matching GitHub release or prerelease is published. |
+| `latest` | A GitHub release is published with the prerelease option disabled. |
+
+Use `dev` to follow development, or pin an available version for reproducible deployments.
+Do not use `latest` until a stable release has been published.
+
+```sh
+docker run --detach --pull=always \
+  --name watchtower \
+  --restart unless-stopped \
+  --label com.centurylinklabs.watchtower.enable=false \
+  --volume /var/run/docker.sock:/var/run/docker.sock \
+  edisonmontes/watchtower:dev
+```
+
+This example excludes Watchtower itself from automatic updates so you can upgrade
+it explicitly. Other containers continue to use their usual registries and credentials.
+Use either this command or the Compose example below, since both name the container
+`watchtower`.
+
+## Docker Compose
+
+Save the following as `compose.watchtower.yml`, or use the file included in this repository:
+
+```yaml
+services:
+  watchtower:
+    image: edisonmontes/watchtower:dev
+    container_name: watchtower
+    restart: unless-stopped
+    pull_policy: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    command: --interval 3600
+```
+
+Start Watchtower and view its logs:
+
+```sh
+docker compose -f compose.watchtower.yml up -d
+docker compose -f compose.watchtower.yml logs -f watchtower
+```
+
+Watchtower checks for container image updates every hour. Mounting the Docker
+socket gives it access to manage the host's containers, so use it in a trusted
+environment. To pin a release, replace `:dev` with an available version tag.
+
+To download a newer Watchtower image and recreate its container:
+
+```sh
+docker compose -f compose.watchtower.yml pull
+docker compose -f compose.watchtower.yml up -d
+```
 
 ## Clone and build your own image
 
@@ -44,7 +110,7 @@ The Dockerfile builds the local checkout and runs the tests. The resulting image
 stays on the host where you ran the build. The `containrrr/watchtower` images belong
 to the original project and do not include this fork's fixes.
 
-## Run
+## Run a locally built image
 
 ```sh
 docker run --detach --pull=never \
@@ -56,7 +122,7 @@ docker run --detach --pull=never \
 ```
 
 `--pull=never` uses the local image. The label excludes Watchtower itself from
-updates: this image is not published to a registry, so updating its code requires
+updates: this locally built image is not pushed to a registry, so updating its code requires
 rebuilding it. Other containers continue to use their usual registries and
 credentials. Mounting the socket allows Watchtower to manage the host's Docker
 Engine; this example is intended for a trusted personal environment.
@@ -130,9 +196,30 @@ corresponding changelog section, and creates a **draft GitHub prerelease** with
 binaries. Review the draft and its notes before publishing it. Releases are marked
 as prereleases while this fork remains under development.
 
-Workflows do not publish images to Docker Hub or GHCR and do not require secrets
-for those registries. GitHub release drafts use the workflow's `GITHUB_TOKEN`.
+GitHub release drafts use the workflow's `GITHUB_TOKEN`. Publishing a draft triggers
+the separate Docker Hub image workflow for that release tag. A prerelease gets only
+its version tag; a stable release also updates `latest`. Drafts do not publish images.
 Documentation publishing remains a separate manual action.
+
+## Set up Docker Hub publishing
+
+The `Docker Hub image` workflow publishes exclusively to `edisonmontes/watchtower`.
+Create these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `DOCKERHUB_USERNAME`: `edisonmontes`.
+- `DOCKERHUB_TOKEN`: a Docker Hub access token with Read & Write permissions for
+  this account. Store it directly in GitHub; never commit it to the repository.
+
+The workflow checks for missing credentials before attempting to log in. It uses
+Docker's login and Buildx actions, runs tests on the native builder, and cross-compiles
+the binary for each target platform. Pull requests validate both platform builds
+without logging in or pushing images. GHCR is not used.
+
+For the first development image, merge this workflow into `main`, add the secrets,
+and open **Actions → Docker Hub image → Run workflow**, selecting `main`. This
+builds and pushes `edisonmontes/watchtower:dev`. Manual runs from other branches are
+skipped. After a tagged GitHub release is published, the workflow builds that tag's
+checkout, validates its version and changelog, and publishes the versioned image.
 
 ## Documentation and origin
 
