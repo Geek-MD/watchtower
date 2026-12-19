@@ -8,9 +8,7 @@ Versions follow `MAJOR.MINOR.PATCH`. Use `Added`, `Changed`, `Fixed`, and `Remov
 to organize release notes. The workflow uses the exact section matching the tag
 and `VERSION`.
 
-## [Unreleased]
-
-## [1.7.4] - In development
+## [1.7.4]
 
 ### Added
 
