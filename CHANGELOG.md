@@ -8,6 +8,12 @@ Versions follow `MAJOR.MINOR.PATCH`. Use `Added`, `Changed`, `Fixed`, and `Remov
 to organize release notes. The workflow uses the exact section matching the tag
 and `VERSION`.
 
+## [Unreleased]
+
+### Fixed
+
+- Explicit CodeQL job permissions to upload code scanning results without relying on repository token defaults.
+
 ## [1.7.3]
 
 ### Added
