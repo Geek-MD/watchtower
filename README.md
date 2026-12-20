@@ -56,39 +56,96 @@ Use either this command or the Compose example below, since both name the contai
 
 ## Docker Compose
 
-Save the following as `compose.watchtower.yml`, or use the file included in this repository:
+Use the included `compose.watchtower.yml` to check for updates once a day, update
+only labeled containers, remove old images after updates, enable lifecycle hooks,
+and send notifications through Telegram.
 
 ```yaml
 services:
   watchtower:
     image: edisonmontes/watchtower:dev
     container_name: watchtower
-    restart: unless-stopped
     pull_policy: always
+    restart: always
+
+    labels:
+      - "${WATCHTOWER_LABEL}"
+
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    labels:
-      com.centurylinklabs.watchtower.enable: "false"
-    command: --interval 3600
+
+    command:
+      - --interval
+      - "86400"
+      - --label-enable
+      - --cleanup
+
+    environment:
+      TZ: "${TZ}"
+      WATCHTOWER_LIFECYCLE_HOOKS: "true"
+      WATCHTOWER_NOTIFICATIONS: "shoutrrr"
+      WATCHTOWER_NOTIFICATION_URL: "telegram://${TELEGRAM_BOT_TOKEN}@telegram/?channels=${TELEGRAM_CHAT_ID}"
+
+    networks:
+      - watchtower
+
+networks:
+  watchtower:
+    name: watchtower
 ```
 
-Start Watchtower and view its logs:
+The included `.env` is a generic template with empty Telegram credentials:
+
+```dotenv
+WATCHTOWER_LABEL="com.centurylinklabs.watchtower.enable=true"
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+TZ=America/Santiago
+```
+
+Copy the template to a private local file before adding your configuration:
 
 ```sh
-docker compose -f compose.watchtower.yml up -d
-docker compose -f compose.watchtower.yml logs -f watchtower
+cp .env .env.local
 ```
 
-Watchtower checks for container image updates every hour. Mounting the Docker
-socket gives it access to manage the host's containers, so use it in a trusted
-environment. To pin a release, replace `:dev` with an available version tag.
+Edit `.env.local` and set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to your bot token
+and target chat or channel ID. The bot must be able to send messages to that chat.
+Adjust `TZ` if needed. `.env.local` is excluded from Git and Docker build contexts;
+keep the tracked `.env` template free of credentials.
 
-To download a newer Watchtower image and recreate its container:
+The default `WATCHTOWER_LABEL` enables updates for Watchtower itself. With
+`--label-enable`, every other container you want Watchtower to update also needs
+this label in its own Compose service:
+
+```yaml
+labels:
+  com.centurylinklabs.watchtower.enable: "true"
+```
+
+Lifecycle hooks are enabled, but any pre-update or post-update commands must still
+be configured on the containers that use them. The named `watchtower` network is
+created by Compose. Mounting the Docker socket allows Watchtower to manage the
+host's containers, so use this configuration in a trusted environment.
+
+Run these commands from the directory containing the Compose and environment files:
 
 ```sh
-docker compose -f compose.watchtower.yml pull
-docker compose -f compose.watchtower.yml up -d
+docker compose --env-file .env.local -f compose.watchtower.yml config --quiet
+docker compose --env-file .env.local -f compose.watchtower.yml up -d
+docker compose --env-file .env.local -f compose.watchtower.yml logs -f watchtower
 ```
+
+To download a newer Watchtower image and recreate its container manually:
+
+```sh
+docker compose --env-file .env.local -f compose.watchtower.yml pull watchtower
+docker compose --env-file .env.local -f compose.watchtower.yml up -d watchtower
+```
+
+To pin a release, replace `:dev` with an available version tag. Use either this
+Compose deployment or the `docker run` example above, since both use the container
+name `watchtower`.
 
 ## Clone and build your own image
 
