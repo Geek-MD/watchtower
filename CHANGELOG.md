@@ -8,6 +8,19 @@ Versions follow `MAJOR.MINOR.PATCH`. Use `Added`, `Changed`, `Fixed`, and `Remov
 to organize release notes. The workflow uses the exact section matching the tag
 and `VERSION`.
 
+## [Unreleased]
+
+### Added
+
+- Generic `.env` template for Watchtower labels, Telegram credentials, and timezone.
+- Documentation for private `.env.local` configuration, excluded from Git and Docker build contexts.
+
+### Changed
+
+- The standalone Compose example now uses daily checks, label-based updates, image cleanup,
+  lifecycle hooks, Telegram notifications, restart-always behavior, and a named Watchtower network.
+- The default Compose label enables updates for Watchtower itself.
+
 ## [1.7.4]
 
 ### Added
@@ -16,7 +29,7 @@ and `VERSION`.
 - Manual development builds tagged `dev`, version tags for published GitHub releases,
   and `latest` updates only for stable releases.
 - Credential checks before registry login, and multi-platform PR builds without publishing.
-- Docker Compose usage and upgrade instructions, plus a standalone `compose.watchtower.yml`.
+- Docker Compose usage and upgrade instructions, plus a standalone `compose.yaml`.
 - Tests for image tag policy, including prerelease and stable release behavior.
 
 ### Changed

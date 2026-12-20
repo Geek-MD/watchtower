@@ -1,0 +1,31 @@
+services:
+  watchtower:
+    image: edisonmontes/watchtower:dev
+    container_name: watchtower
+    pull_policy: always
+    restart: always
+
+    labels:
+      - "${WATCHTOWER_LABEL}"
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    command:
+      - --interval
+      - "86400"
+      - --label-enable
+      - --cleanup
+
+    environment:
+      TZ: "${TZ}"
+      WATCHTOWER_LIFECYCLE_HOOKS: "true"
+      WATCHTOWER_NOTIFICATIONS: "shoutrrr"
+      WATCHTOWER_NOTIFICATION_URL: "telegram://${TELEGRAM_BOT_TOKEN}@telegram/?channels=${TELEGRAM_CHAT_ID}"
+
+    networks:
+      - watchtower
+
+networks:
+  watchtower:
+    name: watchtower
