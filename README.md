@@ -56,7 +56,7 @@ Use either this command or the Compose example below, since both name the contai
 
 ## Docker Compose
 
-Use the included `compose.watchtower.yml` to check for updates once a day, update
+Use the included `compose.yaml` to check for updates once a day, update
 only labeled containers, remove old images after updates, enable lifecycle hooks,
 and send notifications through Telegram.
 
@@ -131,16 +131,16 @@ host's containers, so use this configuration in a trusted environment.
 Run these commands from the directory containing the Compose and environment files:
 
 ```sh
-docker compose --env-file .env.local -f compose.watchtower.yml config --quiet
-docker compose --env-file .env.local -f compose.watchtower.yml up -d
-docker compose --env-file .env.local -f compose.watchtower.yml logs -f watchtower
+docker compose --env-file .env.local -f compose.yaml config --quiet
+docker compose --env-file .env.local -f compose.yaml up -d
+docker compose --env-file .env.local -f compose.yaml logs -f watchtower
 ```
 
 To download a newer Watchtower image and recreate its container manually:
 
 ```sh
-docker compose --env-file .env.local -f compose.watchtower.yml pull watchtower
-docker compose --env-file .env.local -f compose.watchtower.yml up -d watchtower
+docker compose --env-file .env.local -f compose.yaml pull watchtower
+docker compose --env-file .env.local -f compose.yaml up -d watchtower
 ```
 
 To pin a release, replace `:dev` with an available version tag. Use either this

@@ -29,7 +29,7 @@ and `VERSION`.
 - Manual development builds tagged `dev`, version tags for published GitHub releases,
   and `latest` updates only for stable releases.
 - Credential checks before registry login, and multi-platform PR builds without publishing.
-- Docker Compose usage and upgrade instructions, plus a standalone `compose.watchtower.yml`.
+- Docker Compose usage and upgrade instructions, plus a standalone `compose.yaml`.
 - Tests for image tag policy, including prerelease and stable release behavior.
 
 ### Changed
